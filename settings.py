@@ -30,6 +30,29 @@ SESSION_CONFIGS = [
         real_pair_correct_answer='profile_1',
     ),
     dict(
+        # second-order only app with voting procedures
+        name='second_voting',
+        display_name="Second Order with Voting Procedures",
+
+        # app sequence defines the order in which to display parts of the exp
+        # 1. Second order with voting mechanism (with intro and instructions)
+        # 2. Open-ended response on parts 1 and 2 reasoning
+        # 3. Survey questions about  psychological attitudes
+        # 4. Demographics, which also includes the payment app
+        app_sequence=[
+            'second_order_vote',
+            'reasoning',
+            'attitudes',
+            'demographics'
+        ],
+        # anything here can be changed when setting up the session, these are defaults
+        starting_group='0',  # this determines which group to assign first, continuing from previous session if needed
+        num_demo_participants=20,
+        use_browser_bots=False,
+        test=False,
+        pay_correct=1,
+    ),
+    dict(
         # this app automatically launches a link in multiple tabs
         # this is useful for generating data using bots, which require browsers to run
         name='opener',
