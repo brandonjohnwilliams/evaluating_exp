@@ -41,9 +41,9 @@ SESSION_CONFIGS = [
         # 4. Demographics, which also includes the payment app
         app_sequence=[
             'second_order_vote',
-            'reasoning',
+            'reasoning_vote',
             'attitudes',
-            'demographics'
+            'demographics_vote'
         ],
         # anything here can be changed when setting up the session, these are defaults
         starting_group='0',  # this determines which group to assign first, continuing from previous session if needed

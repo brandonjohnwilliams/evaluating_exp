@@ -102,8 +102,8 @@ class Player(BasePlayer):
         choices=[
             ['A', 'Identify which student profile is real'],
             ['B', 'Pick the lowest performing student'],
-            ['C', 'Guess which student was selected by most other participants as getting the larger number of correct '
-                  'answers on a multiple-choice economics quiz'],
+            ['C', 'Guess how many of the three previous participants chose each student profile as getting the larger '
+                  'number of correct answers on a multiple-choice economics quiz'],
             ['D', 'Guess which student got the larger number of correct answers on a multiple-choice economics quiz'],
         ],
         widget=widgets.RadioSelect,
@@ -118,9 +118,10 @@ class Player(BasePlayer):
 def set_chosen_vars(player):
     # store the profile information on the chosen profile
     # player chose the left hand side option
+    print(player.votes_1, player.votes_2)
     if player.votes_1 > player.votes_2:
         player.selected_transcript = 1
-    elif player.votes_1 > player.votes_2:
+    elif player.votes_1 < player.votes_2:
         player.selected_transcript = 2
     else:
         print("Error: no vote winner")
@@ -314,6 +315,14 @@ def creating_session(subsession):
 
             player.displayed_order = f"{first_key},{second_key}"
 
+# ---------------------------------------------------------------------------
+# Payoffs
+# ---------------------------------------------------------------------------
+def set_payoffs(player):
+    if player.votes_correct == 3:
+        player.payoff = 1
+    else:
+        player.payoff = 0
 
 # ---------------------------------------------------------------------------
 # Pages
@@ -350,22 +359,23 @@ class ComprehensionCheck(Page):
         choices1 = [
             ['A', 'Identify which student profile is real'],
             ['B', 'Pick the lowest performing student'],
-            ['C', 'Guess which student was selected by most other participants as getting the larger number of correct '
-                  'answers on a multiple-choice economics quiz'],
+            ['C', 'Guess how many of the three previous participants chose each student profile as getting the larger '
+                  'number of correct answers on a multiple-choice economics quiz'],
             ['D', 'Guess which student got the larger number of correct answers on a multiple-choice economics quiz'],
         ]
 
         # Shuffle once and persist the order
-        if 'comprehension_q2_order' not in player.participant.vars:
+        if 'comprehension_q1_order' not in player.participant.vars:
             random.shuffle(choices1)
-            player.participant.vars['comprehension_q2_order'] = choices1
+            player.participant.vars['comprehension_q1_order'] = choices1
         else:
-            choices1 = player.participant.vars['comprehension_q2_order']
+            choices1 = player.participant.vars['comprehension_q1_order']
 
         selected1 = player.field_maybe_none('comprehension_q1')
-        return dict(choices1=choices1,
-                    selected1=selected1,
-                    )
+        return dict(
+            choices1=choices1,
+            selected1=selected1,
+        )
 
     def error_message(player, values):
         if values['comprehension_q1'] != 'C':
@@ -374,9 +384,9 @@ class ComprehensionCheck(Page):
 
     def before_next_page(player, timeout_happened):
         if player.comprehension_q1_attempts < 2:
-            player.participant.comprehension2pay = 1
+            player.participant.comprehension1pay = 1
         else:
-            player.participant.comprehension2pay = 0
+            player.participant.comprehension1pay = 0
 
 
 class Begin(Page):
@@ -409,6 +419,9 @@ class Evaluation(Page):
             total_votes=total_votes,
         )
 
+    @staticmethod
+    def js_vars(player):
+        return dict(test=1 if player.session.config.get('test') else 0)
 
 
     @staticmethod
@@ -428,6 +441,14 @@ class Evaluation(Page):
                 min(player.votes_1, player.votes_1_sampled)
                 + min(player.votes_2, player.votes_2_sampled)
         )
+
+        set_payoffs(player)
+
+        if 'p2_correct' not in player.participant.vars:
+            player.participant.vars['p2_correct'] = 0
+
+        if player.votes_correct == 3:
+            player.participant.vars['p2_correct'] += 1
 
 
 

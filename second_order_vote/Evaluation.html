@@ -1,5 +1,5 @@
 {{ block title }}
-Evaluation Task 1
+Evaluation Task
     <head>
         <link rel="stylesheet" type="text/css" href="{{ static 'styles.css'}}">
     </head>
@@ -14,10 +14,10 @@ Evaluation Task 1
 
 <!-- Text (edit wording to match your design) -->
 <p>
-    Below are two student profiles. Each of <strong>{{ total_votes }}</strong> evaluators
+    Below are two student profiles. <strong>{{ total_votes }}</strong> previous participants each
     selected the student they thought performed better on a multiple-choice economics quiz.
-    Please enter how many of the {{ total_votes }} evaluators you think selected each student.
-    The two numbers must add up to {{ total_votes }}.
+    Enter how many of the {{ total_votes }} participants you think chose each student
+    (your two numbers must sum to {{ total_votes }}). You earn $2 if you match the exact split.
 </p>
 
   <div class="transcript-container">
